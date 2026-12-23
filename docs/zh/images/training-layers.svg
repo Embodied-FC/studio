@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="384" viewBox="0 0 1000 384" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">足球机器人训练的五个入口</title>
+  <desc id="desc">上方是分层控制的输出方向，从多人分工到个人决策、技能和关节运控。下方是独立的端到端平衡示例，使用 IMU 和编码器观测输出关节目标。这是接口示意，每个训练器独立运行。</desc>
+  <rect x="1" y="1" width="998" height="382" rx="18" fill="#f4f8f7" stroke="#c4d9d2" stroke-width="2"/>
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif" fill="#183732">
+    <text x="30" y="36" font-size="21" font-weight="700">分层控制</text>
+    <text x="138" y="36" font-size="15">按故障所在层选训练任务 · 箭头表示控制输出方向</text>
+    <g fill="#fff" stroke="#a4c7bd">
+      <rect x="30" y="60" width="205" height="118" rx="12"/>
+      <rect x="275" y="60" width="205" height="118" rx="12"/>
+      <rect x="520" y="60" width="205" height="118" rx="12"/>
+      <rect x="765" y="60" width="205" height="118" rx="12"/>
+    </g>
+    <g fill="none" stroke="#306c61" stroke-width="2">
+      <path d="M241 118h26m-6-5 6 5-6 5"/>
+      <path d="M486 118h26m-6-5 6 5-6 5"/>
+      <path d="M731 118h26m-6-5 6 5-6 5"/>
+    </g>
+    <g font-size="22" font-weight="700">
+      <text x="46" y="94">Team</text>
+      <text x="291" y="94">Decision</text>
+      <text x="536" y="94">Skill</text>
+      <text x="781" y="94">Motion</text>
+    </g>
+    <g font-size="16">
+      <text x="46" y="121">球队怎么分工？</text>
+      <text x="291" y="121">这个球员做什么？</text>
+      <text x="536" y="121">这个动作怎么做？</text>
+      <text x="781" y="121">身体怎么执行？</text>
+    </g>
+    <g font-size="14" font-weight="600" fill="#286151">
+      <text x="46" y="153">输出：角色和目标点</text>
+      <text x="291" y="153">输出：动作选择</text>
+      <text x="536" y="153">输出：动作指令</text>
+      <text x="781" y="153">输出：关节目标</text>
+    </g>
+    <path d="M30 203h940" stroke="#c4d9d2"/>
+    <text x="30" y="236" font-size="21" font-weight="700">端到端实验</text>
+    <text x="157" y="236" font-size="15">当前示例：T2 仿真平衡</text>
+    <g fill="#fff" stroke="#a4c7bd">
+      <rect x="30" y="258" width="251" height="64" rx="12"/>
+      <rect x="719" y="258" width="251" height="64" rx="12"/>
+    </g>
+    <rect x="338" y="258" width="324" height="64" rx="12" fill="#dcefe8" stroke="#81b7a6"/>
+    <g fill="none" stroke="#306c61" stroke-width="2">
+      <path d="M290 290h38m-6-5 6 5-6 5"/>
+      <path d="M671 290h38m-6-5 6 5-6 5"/>
+    </g>
+    <g text-anchor="middle" font-size="18" font-weight="650">
+      <text x="155.5" y="297">IMU + 编码器</text>
+      <text x="500" y="297">End-to-End 策略</text>
+      <text x="844.5" y="297">关节目标</text>
+    </g>
+    <text x="30" y="357" font-size="14" fill="#3d645b">示意图 · 五条训练路径可独立运行；示例不会自动串成比赛系统。</text>
+  </g>
+</svg>

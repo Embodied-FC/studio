@@ -1,0 +1,66 @@
+
+
+
+
+
+.center-navigation { display: flex; gap: 18px; margin-bottom: 16px; padding: 0 3px; border-bottom: 1px solid var(--edge); }
+.center-view-button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; position: relative; padding: 0 8px 3px; border: none; background: none; color: var(--subtle); font-weight: 650; }
+.center-view-button .icon { width: 16px; height: 16px; }
+.center-view-button:hover { color: var(--text); }
+.center-view-button[aria-pressed='true'] { color: #b9f5e3; }
+.center-view-button[aria-pressed='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+#run-activity { background: var(--accent); }
+.monitor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.task-option-blueprint { grid-column: 1 / -1; }
+.task-option-blueprint .task-content > span { min-width: 0; }
+#setup-blueprint-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.blueprint-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px; padding: 15px 18px; }
+.blueprint-header .section-title { gap: 11px; }
+.blueprint-header .section-icon { width: 35px; height: 35px; flex-basis: 35px; border-radius: 8px; }
+.blueprint-header .section-icon .icon { width: 17px; height: 17px; }
+.blueprint-header h2 { font-size: 17px; }
+.blueprint-header p { margin-top: 3px; color: var(--muted); font-size: 11px; }
+.blueprint-actions, .file-status, .file-picker { display: flex; align-items: center; gap: 7px; }
+.blueprint-actions .button { min-height: 34px; }
+.blueprint-filebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 49px; padding: 6px 18px; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); background: #141b22; }
+.file-picker { flex: 0 1 min(440px, 100%); min-width: 0; }
+.py-mark { display: grid; place-items: center; flex: 0 0 25px; height: 23px; border: 1px solid #36515f; border-radius: 4px; color: #a1d6e9; background: #203542; font: 700 9px var(--mono); letter-spacing: .04em; }
+.file-picker .select-wrap { flex: 1; }
+.file-picker select { min-height: 31px; padding-top: 4px; padding-bottom: 4px; color: #dce8ed; font: 11px var(--mono); text-overflow: ellipsis; }
+.file-picker select:disabled { color: var(--muted); }
+.file-picker .icon-button { flex: 0 0 31px; }
+.file-status .run-chip { min-height: 23px; }
+.blueprint-feedback { padding: 8px 18px; border-bottom: 1px solid #36534b; color: #b1e2d3; background: #1d302d; font-size: 11px; overflow-wrap: anywhere; }
+.blueprint-feedback[data-status='failed'] { color: #ffc5c4; background: #33242a; border-color: #5b3f46; }
+
+.blueprint-empty { display: grid; gap: 6px; justify-items: center; align-content: center; min-height: 285px; padding: 26px 14px; text-align: center; background: radial-gradient(circle at 50% 45%, #243b3e80, transparent 55%), radial-gradient(#4b666a4d 1px, transparent 1px) #141b22; background-size: auto, 18px 18px; }
+.blueprint-empty-icon { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: 4px; border: 1px solid #466962; border-radius: 13px; background: #213a3a; color: #91e1ca; }
+.blueprint-empty-icon .icon { width: 25px; height: 25px; }
+.blueprint-empty h3 { font-size: 16px; }
+.blueprint-empty p { max-width: 50ch; color: var(--subtle); }
+.blueprint-empty .button { margin-top: 10px; }
+
+.workbench-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 42px; padding: 6px 12px; border-bottom: 1px solid var(--edge); background: #1b232b; }
+.workbench-toolbar h3 { flex: 0 0 auto; color: #dce8ee; font-size: 12px; }
+.workbench-title { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
+.workbench-title span, .inspector-marker { color: var(--muted); font: 10px/1.3 var(--mono); white-space: nowrap; }
+.workbench-toolbar .button { min-height: 27px; }
+.workbench-toolbar .button .icon, .node-actions .button .icon { width: 13px; height: 13px; }
+.graph-add { color: #b7f3e1; }
+
+.workbench-title { margin-right: auto; }
+.workbench-toolbar { flex-wrap: wrap; }
+.task-dialog-description { color: var(--subtle); line-height: 1.6; }
+.history-task-source { display: block; max-width: 22ch; overflow: hidden; color: var(--muted); font: 9px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 545px) {
+
+
+
+  .center-navigation { margin-bottom: 13px; gap: 9px; }
+  .blueprint-header, .blueprint-filebar, .blueprint-feedback { padding-left: 10px; padding-right: 10px; }
+  .blueprint-header .section-title, .blueprint-actions { width: 100%; }
+  .blueprint-actions .button { padding-left: 7px; padding-right: 7px; }
+  .blueprint-actions #task-train { margin-left: auto; }
+}

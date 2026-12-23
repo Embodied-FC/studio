@@ -1,0 +1,34 @@
+.source-signature .signature-form, .source-signature .signature-confirm { min-width: 0; padding: 6px 0; }
+.source-signature .signature-actions,
+.source-signature .signature-heading {
+  display: flex; align-items: center; gap: 4px;
+}
+.source-signature .signature-heading {
+  justify-content: space-between; padding: 7px 0 3px;
+}
+.source-signature .signature-actions button, .source-signature .signature-heading button,
+.source-signature .signature-input-controls button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 25px; min-height: 26px;
+}
+.source-signature form .signature-actions, .source-signature .signature-confirm .signature-actions {
+  justify-content: flex-end; margin-top: 8px; flex-wrap: wrap;
+}
+.source-signature .signature-field {
+  display: grid; align-items: center; gap: 4px 7px; grid-template-columns: minmax(max-content, 72px) minmax(0, 1fr);
+  margin-bottom: 5px;
+}
+.source-signature .signature-check { display: flex; gap: 4px; align-items: center; min-height: 24px; }
+.source-signature .signature-check input { margin: 0; accent-color: var(--mint); }
+.source-signature input:not([type="checkbox"]) {
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 27px; padding: 3px 6px;
+  border: 1px solid var(--border, #505050); border-radius: 4px;
+  background: var(--vscode-input-background, #25262a); color: inherit; font: 12px var(--mono);
+}
+.source-signature .signature-input { padding: 5px 0 1px; border-top: 1px solid var(--border, #505050); }
+.source-signature .signature-input-controls {
+  display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(50px, .65fr) 25px; gap: 4px;
+}
+.source-signature .signature-form .select { min-width: 0; width: 100%; margin: 0; }
+.source-signature .signature-summary .row { gap: 5px; }
+.source-signature .signature-summary code, .source-signature .signature-confirm code { overflow-wrap: anywhere; }
+.source-signature .signature-summary small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,12 @@
+robot: t2
+seats: 5
+blue_policy: efc_starter_team:create_pilot
+red_policy: efc_starter_team:create_pilot
+team_radio: true
+pitch: stadium
+kickoff_formation: true
+record_analysis: true
+enable_3d: true
+renderer: three
+duration: 300
+wait_for_pilot: false

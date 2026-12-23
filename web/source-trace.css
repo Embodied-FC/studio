@@ -1,0 +1,183 @@
+.source .source-trace,
+.source-trace {
+  container-type: inline-size;
+  min-width: 0;
+}
+.source .source-trace .dock-head,
+.source-trace .dock-head {
+  min-height: 38px;
+  gap: 0 5px;
+  flex-wrap: wrap;
+  padding: 0 8px;
+}
+.source-trace .dock-head .tabs { margin: 0; height: 36px; }
+.source-trace .dock-head .tabs button { gap: 5px; padding: 0 8px; }
+.source-trace .dock-head .tabs button span { display: inline; }
+.source-trace .dock-head .tabs button small { color: inherit; }
+.source-trace .transport { gap: 1px; }
+.source-trace-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 3px 4px;
+  border-top: 1px solid var(--line);
+}
+.source-trace-meta .health, .source-trace-meta .pending {
+  gap: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.source-trace-meta .select { height: 23px; width: 88px; font-size: 11px; }
+.source-trace-meta .tick { color: var(--sub); }
+.source-trace-meta .source-break-hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffa2ae;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.source-trace-content { border-top: 1px solid var(--line); }
+.source-trace .scrub {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 22px;
+  padding: 0 12px;
+}
+.source-trace .scrub input { flex: 1; height: 12px; margin: 0; accent-color: var(--mint); }
+.source-trace .scrub small { min-width: 60px; text-align: right; }
+.source-trace .source-trace-lanes {
+  grid-template-columns: 92px minmax(0, 1fr);
+  padding: 1px 19px 4px 10px;
+}
+.source-trace-lanes .lane-labels span { height: 28px; white-space: nowrap; gap: 4px; }
+.source-trace-lanes .lane-labels span:first-child { height: 20px; }
+.source-trace-lanes .lane-labels span small { font-size: 10px; color: var(--sub); }
+.source-trace-lanes .lane-labels .source-score-label svg { color: #c49bf7; }
+.source-trace-lanes .lane-labels .source-action-label svg { color: var(--mint); }
+.source-trace-lanes .tracks { min-width: 0; }
+.source-trace-lanes.live .tracks { touch-action: auto; cursor: default; }
+.source-trace-lanes .ruler { position: relative; height: 20px; padding-top: 1px; }
+.source-trace-lanes .ruler span { position: absolute; }
+.source-trace-lanes .ruler span:first-child { justify-content: flex-start; }
+.source-trace-lanes .ruler span:last-child:not(:first-child) { justify-content: flex-end; }
+.source-trace-lanes .ruler span::after { height: 54px; top: 12px; left: 0; }
+.source-trace-lanes.has-scores .ruler span::after { height: 82px; }
+.source-trace-plot, .source-trace-lanes .source-action-bands {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 25px;
+  margin: 0 0 3px;
+  background: #21232a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.source-trace-lanes .tracks svg { height: 100%; background: none; }
+.source-trace-plot > small, .source-action-bands > small { padding-left: 7px; }
+.source-score-legend {
+  position: absolute;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 5px;
+  top: 1px;
+  left: 3px;
+  right: 3px;
+  pointer-events: none;
+}
+.source-score-legend small {
+  background: #18191eea;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-trace-lanes .source-action-bands span {
+  position: absolute;
+  top: 0;
+  border-top-width: 1px;
+  background: transparent;
+  text-overflow: ellipsis;
+  line-height: 23px;
+}
+.source-trace-lanes .playhead { pointer-events: none; top: 10px; bottom: 0; }
+.source-trace .trace-events {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 10px 7px;
+  overflow: auto;
+}
+.source-trace .trace-events button { flex: none; }
+.source-trace .trace-events b { font-weight: 550; }
+.source-trace .source-trace-rows,
+.source-trace .source-break-rows {
+  height: min(138px, 25dvh);
+  overflow: auto;
+}
+.source-trace .source-trace-rows { display: block; }
+.source-trace .source-trace-rows button[title] {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 0 0 3px;
+  text-align: left;
+}
+.source-trace .source-trace-rows :is(b, small, .trace-values),
+.source-break-row :is(small, b, code) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-trace .trace-events code.warn { color: #ff9a8c; }
+.source-trace-rows small:first-child { flex: none; }
+.source-trace-rows .trace-values { color: var(--sub); text-align: right; }
+.source-trace .source-break-entry {
+  display: block;
+  padding: 0 2px;
+}
+.source-break-row, .source-condition { display: flex; align-items: center; gap: 5px; min-height: 31px; }
+.source-break-row .source-break-location { min-width: 0; justify-content: flex-start; }
+.source-break-row > code { margin-left: auto; color: #ffa2ae; }
+.source-break-rows .source-break-row button:last-child { margin-left: 0; }
+.source-break-row > button[title] { flex: none; }
+.source-condition { flex-wrap: wrap; padding: 2px 0 6px; }
+.source-condition :is(input, .select) {
+  height: 27px;
+  color: #ebedf2;
+  background: #141518;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.source-condition input { flex: 1 1 85px; min-width: 55px; padding: 0 6px; font: 11px var(--mono); }
+.source-condition .select { flex: none; width: 39px; }
+.source-condition .select select { padding: 0 14px 0 7px; }
+.source-condition .select svg { right: 3px; }
+.source-condition .source-clear-condition { padding: 5px; }
+.source-condition .warn { flex: 0 0 100%; }
+@container (max-width: 475px) {
+  .source-trace .dock-head .tabs button { padding: 0 6px; }
+  .source-trace .dock-head .tabs button span { display: none; }
+  .source-trace .transport .skip-end { display: none; }
+  .source-trace .source-trace-lanes { grid-template-columns: 66px minmax(0, 1fr); }
+  .source-trace-lanes .lane-labels span small { display: none; }
+  .source-trace-lanes .ruler span:nth-child(even):not(:last-child) { display: none; }
+}
+@media (max-height: 530px) {
+  .source-trace .source-trace-lanes { padding-top: 0; }
+  .source-trace-lanes .lane-labels span { height: 21px; }
+  .source-trace-lanes .lane-labels span:first-child { height: 20px; }
+  .source-trace-plot, .source-trace-lanes .source-action-bands { height: 18px; }
+  .source-trace-lanes .source-action-bands span { line-height: 17px; }
+}

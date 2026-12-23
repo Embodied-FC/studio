@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+vscode/out/
+*.vsix
+__pycache__/
+build*/
+.DS_Store
+output/
+*.pt
+*.bin
+*_nodes.*.dylib
+*_nodes.*.so
+/vscode/examples/cpp-source/football_nodes.py
+*.egg-info/

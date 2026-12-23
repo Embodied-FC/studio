@@ -1,0 +1,10 @@
+{
+  "name": "@embodied-fc/efc",
+  "version": "0.9.4",
+  "description": "EFC Studio command line for trusted robotics team projects",
+  "license": "SEE LICENSE IN LICENSE",
+  "bin": { "efc": "./efc.cjs" },
+  "files": ["efc.cjs", "project.cjs", "images.cjs", "README.md"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "yaml": "2.9.1" }
+}

@@ -1,0 +1,11 @@
+version: 1
+name: EFC Starter Team
+components:
+  brain: efc_starter_team
+  robot: config/five.yaml
+playtest:
+  blueprint: efc_starter_team/strategy.py
+  build: scripts/build_playtest.py
+tasks:
+  run:
+    argv: [bash, ../arena/scripts/start_core.sh, --config, config/five.yaml]

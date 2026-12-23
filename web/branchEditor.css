@@ -1,0 +1,12 @@
+.branch-editor { display: grid; gap: 7px; min-width: 0; padding: 0; border: 0; }
+.branch-operand, .branch-argument { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.branch-operand > :only-child { grid-column: 1 / -1; }
+.branch-argument > span { overflow-wrap: anywhere; }
+.branch-argument .branch-operand { grid-template-columns: minmax(0, 1fr); }
+.branch-editor input:not([type="checkbox"]) { box-sizing: border-box; width: 100%; min-width: 0; }
+.branch-check { display: flex; gap: 6px; align-items: center; }
+.branch-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.branch-results label { display: grid; gap: 4px; min-width: 0; }
+.branch-secondary { margin-top: 8px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.branch-command { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; min-width: 0; }
+.branch-command svg { flex: 0 0 13px; width: 13px; height: 13px; }

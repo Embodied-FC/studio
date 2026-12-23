@@ -1,0 +1,517 @@
+"""Compile generated C++17 policies and exercise the host and editor contracts."""
+
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from textwrap import dedent
+import unittest
+
+from brain.cpp import stub
+from brain.native import binding_digest, compile_file, compile_source
+from brain.source import edit_source, inspect_source, validate_binding_stubs
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GRAPH = '''\
+import brain as br
+from football_nodes import can_shoot
+
+@br.node
+def action(label: str, forced: bool) -> dict:
+    return {"label": label, "forced": forced, "number": 3}
+
+@br.node
+def validate_distance(distance: float) -> float:
+    if not 0.0 <= distance <= 10.0:
+        raise ValueError("distance guard")
+    return distance
+
+@br.decision_graph
+def finish(distance: float, *, enabled: bool = True) -> dict:
+    if not enabled:
+        return action("Idle", forced=True)
+    if can_shoot(radius=0.65, distance=distance):
+        return action("Shoot", forced=False)
+    return action("Chase", forced=False)
+
+@br.decision_graph
+def decide(distance: float, enabled: bool = True) -> dict:
+    checked: float = validate_distance(distance)
+    return finish(checked, enabled=enabled)
+'''
+
+HOST = '''\
+#pragma once
+#include <limits>
+
+namespace brain::graph_nodes {
+inline bool can_shoot(double distance, double radius) { return distance <= radius; }
+inline double measure(double value) {
+    return value < 0 || value == 4.0 ? std::numeric_limits<double>::infinity() : value;
+}
+}
+'''
+
+REGISTRATION = '''\
+#include <brain/node.hpp>
+#include "football.hpp"
+using brain::graph_nodes::can_shoot;
+using brain::graph_nodes::measure;
+BRAIN_NODE_LIBRARY(
+    BRAIN_NODE(can_shoot, "Decision", "Shoot",
+               brain::input("distance"), brain::param("radius", 0.65, 0.1, 4.0, 0.05, "m")),
+    BRAIN_NODE(measure, "Decision", "Measure", brain::param("value", 1.0, 0.0, 4.0, 0.1, "m"))
+)
+'''
+
+
+def run(command, cwd):
+    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, timeout=90,
+                            env={**os.environ, "PYTHONPATH": str(ROOT)})
+    if result.returncode:
+        raise AssertionError(f"{command!r} exited {result.returncode}:\n{result.stdout}{result.stderr}")
+    return result.stdout
+
+
+class NativeGraph(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sys.platform not in ("darwin", "linux"):
+            raise unittest.SkipTest("brain.cpp build requires macOS or Linux")
+        cls.compiler = os.environ.get("CXX") or "c++"
+        if not shutil.which(cls.compiler):
+            raise unittest.SkipTest("C++ compiler not found; set CXX")
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.fixture = Path(directory.name)
+        (cls.fixture / "football.hpp").write_text(HOST, encoding="utf-8")
+        (cls.fixture / "football.cpp").write_text(REGISTRATION, encoding="utf-8")
+        run([sys.executable, "-B", "-m", "brain.cpp", "build", "football.cpp"], cls.fixture)
+        cls.library, = cls.fixture.glob("football_nodes.*.dylib" if sys.platform == "darwin"
+                                       else "football_nodes.*.so")
+        cls.declarations = cls.fixture / "football_nodes.pyi"
+        stub(cls.library, cls.declarations)
+        cls.bindings = {"football_nodes": cls.declarations.read_text(encoding="utf-8")}
+
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.folder = Path(directory.name)
+        for name in ("football.hpp", "football_nodes.py", "football_nodes.pyi", self.library.name):
+            shutil.copyfile(self.fixture / name, self.folder / name)
+
+    def program(self, source):
+        main = self.folder / "main.cpp"
+        binary = self.folder / "policy"
+        main.write_text(dedent(source), encoding="utf-8")
+        run([self.compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic",
+             str(main), "-o", str(binary)], self.folder)
+        return run([str(binary)], self.folder)
+
+    def test_multiple_shared_libraries_and_python_record_compile(self):
+        graphs, nodes = self.folder / "graph", self.folder / "node"
+        graphs.mkdir()
+        nodes.mkdir()
+        source = graphs / "decision.py"
+        source.write_text(dedent('''\
+            import brain as br
+            from node.distance import measure
+            from node.football import can_shoot
+            from node.feedback import action
+
+            @br.decision_graph
+            def decide(distance: float) -> dict:
+                checked = measure(distance)
+                if can_shoot(checked):
+                    return action("Shoot")
+                return action("Chase")
+        '''), encoding="utf-8")
+        signature = "# Generated by brain.cpp v1\nimport brain as br\n@br.node\n"
+        declarations = {
+            "node.distance": signature + "def measure(distance: float) -> float: ...\n",
+            "node.football": signature + "def can_shoot(distance: float, radius: float = 0.65) -> bool: ...\n",
+            "node.feedback": ('raise AssertionError("native compilation ran Python")\n'
+                              'import brain as br\n@br.node\ndef action(label: str) -> dict:\n'
+                              '    return {"label": label}\n'),
+        }
+        for module, declaration in declarations.items():
+            extension = ".pyi" if declaration.startswith(signature) else ".py"
+            (nodes / (module.split(".")[1] + extension)).write_text(declaration, encoding="utf-8")
+        (nodes / "unused.py").write_text("this is not parsed(", encoding="utf-8")
+        (nodes / "__init__.py").write_text("raise AssertionError('package initialized')\n", encoding="utf-8")
+        header = self.folder / "decision.hpp"
+        (self.folder / "measure.hpp").write_text(
+            "namespace brain::graph_nodes { inline double measure(double x) { return x; } }\n",
+            encoding="utf-8")
+        (self.folder / "goal.hpp").write_text(
+            "namespace brain::graph_nodes { inline bool can_shoot(double x, double r) { return x <= r; } }\n",
+            encoding="utf-8")
+        includes = ["measure.hpp", "goal.hpp"]
+        run([sys.executable, "-B", "-m", "brain.native", str(source), "--output", str(header),
+             "--include", includes[0], "--include", includes[1], "--native-contract"], self.folder)
+        generated = header.read_text(encoding="utf-8")
+        fingerprints = {name: sha256(text.encode()).hexdigest() for name, text in declarations.items()}
+        expected = sha256("".join(f"{name}\0{value}\n" for name, value in sorted(fingerprints.items())).encode()).hexdigest()
+        self.assertEqual(binding_digest(declarations), expected)
+        self.assertEqual(binding_digest({"node.feedback": declarations["node.feedback"]}), fingerprints["node.feedback"])
+        self.assertEqual(binding_digest({}), "none")
+        for module, fingerprint in fingerprints.items():
+            self.assertIn(f"// {module}-sha256: {fingerprint}\n", generated)
+        self.assertIn(f":{expected}:", generated)
+        projected = compile_source(source.read_text(encoding="utf-8"), include=includes, native_contract=True,
+                                   bindings={**declarations, "node.unused": "this is not parsed("})
+        self.assertEqual(projected, generated)
+        self.assertEqual(self.program('''
+            #include "decision.hpp"
+            #include <iostream>
+            int main() { std::cout << brain::graphs::decide(0.2).label << brain::graphs::decide(1.0).label; }
+        '''), "ShootChase")
+        invalid = declarations["node.feedback"].replace('{"label": label}', '{"label": label.upper()}')
+        with self.assertRaisesRegex(ValueError, "expected a literal value"):
+            compile_source(source.read_text(encoding="utf-8"), bindings={**declarations, "node.feedback": invalid})
+
+    def test_editor_changes_compiled_policy_and_matches_python(self):
+        graph = self.folder / "decision.py"
+        header = self.folder / "decision.hpp"
+        program = '''
+            #include "decision.hpp"
+            #include <iostream>
+            int main() {
+                using brain::graphs::decide;
+                for (auto action : {decide(1.2), decide(0.2), decide(0.2, false)}) {
+                    std::cout << action.label << ' ' << action.forced << ' ' << action.number << '\\n';
+                }
+                try { decide(-1.0); }
+                catch (const std::invalid_argument& error) {
+                    std::cout << error.what() << '\\n';
+                }
+            }
+        '''
+        model = inspect_source(GRAPH, bindings=self.bindings)
+        self.assertEqual(model["diagnostics"], [])
+        finish = next(item for item in model["graphs"] if item["id"] == "finish")
+        call = next(node for node in finish["nodes"] if node.get("function") == "can_shoot")
+        changed = edit_source(GRAPH, {"op": "param", "graph": "finish", "node": call["id"],
+                                      "param": "radius", "value": 1.5}, bindings=self.bindings)
+        self.assertEqual(changed, GRAPH.replace("radius=0.65", "radius=1.5"))
+        check = '''\
+import json
+from decision import decide
+print(json.dumps([decide(1.2), decide(0.2), decide(0.2, False)]))
+try:
+    decide(-1.0)
+except ValueError as error:
+    print(error)
+'''
+        originals = (self.folder / "football_nodes.pyi").read_bytes()
+        for text, first in ((GRAPH, "Chase"), (changed, "Shoot")):
+            with self.subTest(first=first):
+                graph.write_text(text, encoding="utf-8")
+                compile_file(graph, header, include="football.hpp")
+                generated = header.read_text(encoding="utf-8")
+                self.assertIn(f"source-sha256: {sha256(text.encode()).hexdigest()}", generated)
+                self.assertEqual(generated, compile_source(text, bindings=self.bindings,
+                                                            include="football.hpp"))
+                rows = self.program(program).splitlines()
+                data, error = run([sys.executable, "-B", "-c", check], self.folder).splitlines()
+                result = [
+                    {"label": label, "forced": bool(int(forced)), "number": int(number)}
+                    for label, forced, number in (row.split() for row in rows[:-1])
+                ]
+                self.assertEqual(result, json.loads(data))
+                self.assertEqual([row["label"] for row in result], [first, "Shoot", "Idle"])
+                self.assertEqual(rows[-1], error)
+                self.assertEqual(error, "distance guard")
+        self.assertEqual((self.folder / "football_nodes.pyi").read_bytes(), originals)
+
+    def test_native_branch_hits_match_projection_and_preserve_short_circuit(self):
+        text = '''\
+import brain as br
+from football_nodes import can_shoot
+
+@br.decision_graph
+def finish(distance: float, enabled: bool) -> bool:
+    if not enabled:
+        pass
+    elif can_shoot(distance):
+        return True
+    return False
+
+@br.decision_graph
+def decide(distance: float, enabled: bool, start: bool) -> bool:
+    if start:
+        return finish(distance, enabled)
+    return False
+'''
+        graph = self.folder / "decision.py"
+        header = self.folder / "decision.hpp"
+        graph.write_text(text, encoding="utf-8")
+        (self.folder / "football.hpp").write_text(dedent('''\
+            namespace brain::graph_nodes {
+            inline int checks = 0;
+            inline bool can_shoot(double distance, double radius) {
+                ++checks;
+                return distance <= radius;
+            }
+            }
+        '''), encoding="utf-8")
+        args = {"bindings": self.bindings, "include": "football.hpp", "native_contract": True}
+        calls = '''
+            int main() {
+                for (int scenario = 0; scenario < 4; ++scenario) {
+                    const bool result = brain::graphs::decide(scenario < 3 ? 0.2 : 1.0,
+                                                              scenario != 1, scenario != 0);
+                    std::cout << "result " << result << ' ' << brain::graph_nodes::checks << '\\n';
+                }
+            }
+        '''
+        expected_results = ["result 0 0", "result 0 0", "result 1 1", "result 0 2"]
+        plain = compile_source(text, **args)
+        self.assertNotIn("graph_trace", plain)
+        header.write_text(plain, encoding="utf-8")
+        prologue = '#include "decision.hpp"\n#include <iostream>\n'
+        self.assertEqual(self.program(prologue + dedent(calls)).splitlines(), expected_results)
+
+        run([sys.executable, "-B", "-m", "brain.native", str(graph), "--output", str(header),
+             "--include", "football.hpp", "--native-contract", "--trace-branches"], self.folder)
+        traced = header.read_text(encoding="utf-8")
+        self.assertEqual(traced, compile_source(text, trace_branches=True, **args))
+        self.assertIn(':native_trace"', traced)
+        actual = self.program(prologue + dedent('''
+            void brain::graph_trace::branch(std::string_view source_hash, std::string_view binding_hash,
+                                            std::string_view graph, std::string_view node, bool taken) noexcept {
+                std::cout << source_hash << ' ' << binding_hash << ' ' << graph << ' ' << node << ' ' << taken << '\\n';
+            }
+        ''') + dedent(calls)).splitlines()
+        projected = inspect_source(text, bindings=self.bindings)["graphs"]
+        branches = {graph["id"]: [node["id"] for node in graph["nodes"] if node["kind"] == "Branch"]
+                    for graph in projected}
+        source_hash = sha256(text.encode()).hexdigest()
+        binding_hash = binding_digest(self.bindings)
+
+        def hit(graph, index, taken):
+            return f"{source_hash} {binding_hash} {graph} {branches[graph][index]} {taken}"
+
+        self.assertEqual(actual, [
+            hit("decide", 0, 0), expected_results[0],
+            hit("decide", 0, 1), hit("finish", 0, 1), expected_results[1],
+            hit("decide", 0, 1), hit("finish", 0, 0), hit("finish", 1, 1), expected_results[2],
+            hit("decide", 0, 1), hit("finish", 0, 0), hit("finish", 1, 0), expected_results[3],
+        ])
+
+    def test_deleted_only_branch_call_compiles_as_noop(self):
+        source = '''\
+import brain as br
+from football_nodes import can_shoot
+
+@br.decision_graph
+def decide(enabled: bool) -> bool:
+    if enabled:
+        can_shoot(0.2)
+    return enabled
+'''
+        model = inspect_source(source, bindings=self.bindings)
+        graph = next(item for item in model["graphs"] if item["id"] == "decide")
+        call = next(node for node in graph["nodes"] if node.get("function") == "can_shoot")
+        changed = edit_source(source, {"op": "delete", "graph": "decide", "node": call["id"]},
+                              bindings=self.bindings)
+        self.assertIn("        pass", changed)
+        (self.folder / "decision.py").write_text(changed, encoding="utf-8")
+        for native in (False, True):
+            with self.subTest(native_contract=native):
+                compile_file(self.folder / "decision.py", self.folder / "decision.hpp",
+                             include="football.hpp", native_contract=native)
+                self.assertEqual(self.program('''
+                    #include "decision.hpp"
+                    #include <iostream>
+                    int main() {
+                        std::cout << brain::graphs::decide(false) << brain::graphs::decide(true);
+                    }
+                '''), "01")
+
+    def test_native_contract_preserves_host_sentinel(self):
+        source = '''\
+import brain as br
+from football_nodes import measure
+
+@br.decision_graph
+def read_measurement(value: float = 1.5) -> float:
+    return measure(value)
+
+@br.decision_graph
+def default_measurement() -> float:
+    return measure()
+'''
+        graph = self.folder / "measurement.py"
+        graph.write_text(source, encoding="utf-8")
+        for native in (False, True):
+            with self.subTest(native_contract=native):
+                compile_file(graph, self.folder / "measurement.hpp", include="football.hpp",
+                             native_contract=native)
+                output = self.program('''
+                    #include "measurement.hpp"
+                    #include <iostream>
+                    int main() {
+                        using brain::graphs::read_measurement;
+                        std::cout << read_measurement() << '\\n';
+                        std::cout << brain::graphs::default_measurement() << '\\n';
+                        for (double input : {-1.0, 4.0, 5.0, std::numeric_limits<double>::quiet_NaN()}) {
+                            try {
+                                const double value = read_measurement(input);
+                                if (std::isinf(value)) std::cout << "inf";
+                                else if (std::isnan(value)) std::cout << "nan";
+                                else std::cout << value;
+                                std::cout << '\\n';
+                            } catch (const std::invalid_argument& error) {
+                                std::cout << error.what() << '\\n';
+                            } catch (const std::domain_error& error) {
+                                std::cout << error.what() << '\\n';
+                            }
+                        }
+                    }
+                ''')
+                cases = ["inf", "inf", "5", "nan"] if native else [
+                    "measure.value", "measure result", "measure.value", "read_measurement.value",
+                ]
+                self.assertEqual(output.splitlines(), ["1.5", "1", *cases])
+
+    def test_same_named_helpers_are_local_to_each_header(self):
+        for name, action in (("our_play", "Shoot"), ("their_play", 'Chase"?\\\u03bb')):
+            source = dedent(f'''\
+                import brain as br
+
+                @br.node
+                def action() -> dict:
+                    return {{"label": {action!r}}}
+
+                @br.decision_graph
+                def {name}() -> dict:
+                    return action()
+            ''')
+            graph = self.folder / f"{name}.py"
+            graph.write_text(source, encoding="utf-8")
+            compile_file(graph, graph.with_suffix(".hpp"))
+        output = self.program('''
+            #include "our_play.hpp"
+            #include "their_play.hpp"
+            #include <iostream>
+            int main() {
+                std::cout << brain::graphs::our_play().label << '\\n';
+                std::cout << brain::graphs::their_play().label << '\\n';
+            }
+        ''')
+        self.assertEqual(output.splitlines(), ["Shoot", 'Chase"?\\\u03bb'])
+
+    def test_stub_and_runtime_wrapper_must_agree(self):
+        declaration = self.folder / "football_nodes.pyi"
+        self.assertEqual(stub(self.library, declaration, check=True), declaration)
+        original = declaration.read_text(encoding="utf-8")
+        self.assertNotIn(self.library.name, original)
+        self.assertNotIn("_load", original)
+        wrapper = (self.folder / "football_nodes.py").read_text(encoding="utf-8")
+        bindings = {"football_nodes": wrapper}
+        validate_binding_stubs(bindings, self.bindings)
+
+        stale = original.replace("value: float = 1.0", "value: float = 2.0")
+        self.assertNotEqual(stale, original)
+        declaration.write_text(stale, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Stale native signatures"):
+            stub(self.library, declaration, check=True)
+        with self.assertRaisesRegex(ValueError, r"football_nodes\.py differs from football_nodes\.pyi"):
+            validate_binding_stubs(bindings, {"football_nodes": stale})
+        self.assertEqual(declaration.read_text(encoding="utf-8"), stale)
+
+        stub(self.library, declaration)
+        validate_binding_stubs(bindings, self.bindings)
+        self.assertEqual(declaration.read_text(encoding="utf-8"), original)
+        handwritten = self.folder / "manual_nodes.pyi"
+        handwritten.write_text("# user-owned\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "handwritten"):
+            stub(self.library, handwritten)
+        self.assertEqual(handwritten.read_text(encoding="utf-8"), "# user-owned\n")
+
+
+class NativeValidation(unittest.TestCase):
+    def test_invalid_native_identifiers_and_records(self):
+        base = '''\
+import brain as br
+
+@br.node
+def action(label: str) -> dict:
+    return {"label": label}
+
+@br.decision_graph
+def decide() -> dict:
+    return action("Chase")
+'''
+        for text, error in (
+            (base.replace("def decide", "def namespace"), "unsupported native identifier: namespace"),
+            (base.replace("label: str", "template: str").replace('": label', '": template'),
+             "unsupported native identifier: template"),
+            (base.replace('"label": label', '"virtual": label'), "unsupported native identifier: virtual"),
+            (base.replace('"label": label', '"label": label, "label": label'), "duplicate record key"),
+            (base.replace('{"label": label}', '{}'), "empty native record"),
+            (base.replace('{"label": label}', '{"label": label.upper()}'), "expected a literal value"),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                compile_source(text)
+
+        incompatible = base.replace("@br.decision_graph\n", '''\
+@br.node
+def other(label: str) -> dict:
+    return {"name": label}
+
+@br.decision_graph
+''').replace("def decide() -> dict:", "def decide(flag: bool) -> dict:\n    if flag:\n        return other(\"Idle\")")
+        with self.assertRaisesRegex(ValueError, "all paths must return the same record constructor"):
+            compile_source(incompatible)
+
+    def test_compilation_uses_only_declarations_and_protects_existing_header(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            graph = folder / "policy.py"
+            header = folder / "policy.hpp"
+            marker = folder / "executed"
+            side_effect = f"from pathlib import Path\nPath({str(marker)!r}).touch()\n"
+            graph.write_text(side_effect + '''\
+import brain as br
+from score_nodes import score
+
+@br.decision_graph
+def decide() -> int:
+    return score()
+''', encoding="utf-8")
+            (folder / "score_nodes.py").write_text(side_effect, encoding="utf-8")
+            (folder / "score_nodes.pyi").write_text(
+                "# Generated by brain.cpp v1\n" + side_effect + '''\
+import brain as br
+
+@br.node
+def score() -> int:
+    ...
+''', encoding="utf-8")
+            compile_file(graph, header, include="score.hpp")
+            self.assertFalse(marker.exists())
+            self.assertIn("::brain::graph_nodes::score()", header.read_text(encoding="utf-8"))
+
+            original = b"// user-owned\n"
+            header.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "handwritten header"):
+                compile_file(graph, header, include="score.hpp")
+            self.assertEqual(header.read_bytes(), original)
+            linked = folder / "linked.hpp"
+            linked.symlink_to(header)
+            with self.assertRaisesRegex(ValueError, "expected a regular"):
+                compile_file(graph, linked, include="score.hpp")
+            self.assertTrue(linked.is_symlink())
+            self.assertEqual(header.read_bytes(), original)
+            self.assertFalse(marker.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,75 @@
+.world-debugger {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.world-debug-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 4px;
+  margin: 9px 12px 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #151619;
+}
+.world-debug-tabs button { min-height: 28px; font-size: 12px; gap: 5px; }
+.world-debug-tabs button svg { width: 14px; }
+.world-debug-tabs button[aria-pressed=true] { background: var(--raised); color: var(--mint); }
+.world-debugger .fields .section-head { gap: 6px; }
+.world-debug-tools { display: flex; gap: 5px; }
+.world-debugger .world-debug-tools button { margin: 0; }
+.world-debugger .world-debug-run:not(:disabled) { color: var(--mint); background: #65e4be16; }
+.world-pitch { display: block; background: #2f5147; aspect-ratio: 300 / 158; }
+.world-pitch text { font: 9px var(--mono); }
+.world-debug-readings {
+  min-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 4px;
+  color: var(--sub);
+  font-size: 11px;
+}
+.world-debug-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(52px,102px);
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  margin: 0 0 3px;
+  overflow-wrap: anywhere;
+}
+.world-debug-row[data-selected=true] span { color: var(--mint); }
+.world-debugger .fields .world-debug-row .select { margin: 0; }
+.world-debug-row input:not([type=checkbox]), .world-debug-row .select { width: 100%; }
+.world-debug-row input[type=text] {
+  height: 29px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #141518;
+  font: 12px var(--mono);
+}
+.world-debug-row input[aria-invalid=true] { border-color: #ff7e87; }
+.world-debug-row code { text-align: right; white-space: pre-wrap; }
+.world-check { justify-self: end; width: 16px; height: 16px; accent-color: var(--mint); }
+.world-debug-copy { margin-top: 6px; min-height: 28px; padding: 0 5px; }
+.world-debug-data, .world-debug-muted { color: var(--sub); font-size: 12px; }
+.world-debug-data summary { min-height: 26px; cursor: pointer; align-content: center; }
+.world-debug-raw { padding: 5px 16px 9px; }
+.world-debug-output, .world-debug-data pre {
+  margin: 0;
+  padding: 8px;
+  max-height: 230px;
+  overflow: auto;
+  background: #131416;
+  border-radius: 5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.5 var(--mono);
+}
+.world-debug-value { color: var(--mint); overflow-wrap: anywhere; white-space: pre-wrap; }

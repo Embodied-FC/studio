@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>训练中心 · EFC Studio</title>
+  <link rel="stylesheet" href="./training-center.css">
+  <link rel="stylesheet" href="./blueprint.css">
+  <link rel="stylesheet" href="./training-kit.css">
+  <script src="./training-kit.js" defer></script>
+  <script src="./blueprint.js" defer></script>
+  <script src="./training-center.js" defer></script>
+</head>
+<body>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10M9 3v6m5 0v6m-8 0v6"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-6 4 12 3-6h4"/></symbol>
+      <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.6"/><path d="m7 20 3-5 1-5m3 10-2-5m-5-4 4-3 3 2 3 1"/></symbol>
+      <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m12 8 3.8 2.7-1.4 4.3H9.6l-1.4-4.3L12 8zm0-4.5V8m8 1.5-4.2 1.2m1.3 7.9-2.7-3.6m-4.8 0-2.7 3.6M4 9.5l4.2 1.2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m7 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5h3"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 4h6m-5 0v6l-5 7a2 2 0 0 0 1.6 3h10.8a2 2 0 0 0 1.6-3l-5-7V4m-6 10h8"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3zm8 4.5L12 12 4 7.5m8 4.5v9m4-11.25L8 5.25"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 1c4.5-3 7 3 12 0v9c-5 3-7.5-3-12 0"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5m0-8h.01"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v15h16M8 14l4-4 3 2 4-5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-blueprint" viewBox="0 0 24 24"><rect x="3" y="9" width="5" height="6" rx="1"/><rect x="16" y="3" width="5" height="6" rx="1"/><rect x="16" y="15" width="5" height="6" rx="1"/><path d="M8 12h4m0 0V6h4m-4 6v6h4"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v6h8V3M8 21v-7h8v7"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    </defs>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-text">训练中心</h1>
+      <div class="topbar-actions">
+        <span class="workspace" id="workspace" hidden><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span id="workspace-name"></span></span>
+        <span class="host" id="host"><span class="status-dot" aria-hidden="true"></span><span id="host-label">连接 Studio</span></span>
+        <button class="icon-button" type="button" id="refresh" aria-label="刷新项目运行" title="刷新项目运行" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="notice" id="notice" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="notice-text"></span><button class="icon-button" id="dismiss" type="button" aria-label="关闭提示"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+
+    <nav class="center-navigation" aria-label="训练中心视图">
+      <button class="center-view-button" type="button" id="blueprint-view" aria-pressed="true" aria-controls="blueprint-page"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg>任务蓝图</button>
+      <button class="center-view-button" type="button" id="runs-view" aria-pressed="false" aria-controls="runs-page"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>训练与评估<span class="status-dot" id="run-activity" hidden aria-label="有作业运行中"></span></button>
+      <button class="center-view-button" type="button" id="skills-view" aria-pressed="false" aria-controls="skills-page"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>球队技能<span class="status-dot" id="skill-activity" hidden aria-label="有作业运行中"></span></button>
+    </nav>
+
+    <section class="panel blueprint" id="blueprint-page" aria-labelledby="blueprint-title">
+      <div class="blueprint-header">
+        <div class="section-title">
+          <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg></span>
+          <div><h2 id="blueprint-title">任务蓝图</h2><p>从观测、动作到 PPO；在任务图上编辑，再从 Python 训练。</p></div>
+        </div>
+        <div class="blueprint-actions">
+          <button class="button button-secondary" type="button" id="task-open" disabled><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>打开</button>
+          <button class="button button-secondary" type="button" id="task-new" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>新建任务</button>
+          <button class="button button-primary" type="button" id="task-train" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>配置训练</button>
+        </div>
+      </div>
+      <div class="blueprint-filebar" id="task-filebar">
+        <div class="file-picker">
+          <span class="py-mark" aria-hidden="true">PY</span>
+          <label class="select-wrap"><span class="visually-hidden">项目中的 Python 任务</span><select id="task-file" disabled><option value="">选择 Python 任务</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+          <button class="icon-button" type="button" id="task-clear" title="关闭当前任务" aria-label="关闭当前任务" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="file-status">
+          <span class="run-chip" id="task-status" aria-live="polite">等待 Studio</span>
+          <button class="button button-small button-secondary" type="button" id="task-save" hidden><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>保存 Python</button>
+        </div>
+      </div>
+      <div class="blueprint-feedback" id="task-feedback" role="status" hidden></div>
+      <div class="blueprint-empty" id="task-empty">
+        <span class="blueprint-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg></span>
+        <h3>打开一个 Python 任务</h3>
+        <p id="task-empty-copy">选择项目中的任务文件，或从 T2 行走和运球模板开始。</p>
+        <button class="button button-secondary" type="button" id="task-empty-new" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>从模板新建</button>
+      </div>
+      <div id="task-workbench" hidden>
+        <div class="workbench-toolbar">
+          <div class="workbench-title"><h3>任务依赖图</h3><span id="graph-count"></span></div>
+          <button class="button button-small button-secondary graph-add" type="button" id="task-add" disabled>添加节点</button>
+          <button class="button button-small button-ghost" type="button" id="task-source" disabled>打开 Python</button>
+        </div>
+        <div id="studio-graph"></div>
+        <p id="graph-error" class="blueprint-feedback" hidden><span id="graph-error-copy"></span></p>
+      </div>
+    </section>
+
+    <div class="training-grid" id="runs-page" hidden>
+      <section class="panel setup" aria-labelledby="setup-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></span><h2 id="setup-title">训练配置</h2></div><span class="section-index">01</span>
+        </div>
+        <form id="setup-form" class="setup-body">
+          <fieldset>
+            <legend>训练任务</legend>
+            <div class="task-select">
+              <label class="task-option"><input type="radio" name="task" value="t2/walk" checked><span class="task-content"><svg class="icon" aria-hidden="true"><use href="#i-walk"/></svg><span>行走<small>Walk</small></span></span></label>
+              <label class="task-option"><input type="radio" name="task" value="t2/dribble"><span class="task-content"><svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg><span>运球<small>Dribble</small></span></span></label>
+              <label class="task-option task-option-blueprint" id="setup-blueprint" hidden><input type="radio" name="task" value="blueprint"><span class="task-content"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg><span>Python 蓝图<small id="setup-blueprint-name"></small></span></span></label>
+            </div>
+            <p class="field-help" id="task-help">训练关节残差策略，可用于 Arena 验证。</p>
+          </fieldset>
+          <div class="field-grid">
+            <label class="field">计算位置<span class="select-wrap"><select name="compute"><option value="local">本机</option><option value="lab2">lab2 · SSH</option><option value="asta">asta · SSH</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+            <label class="field">学习设备<span class="select-wrap"><select name="device"><option value="auto">自动</option><option value="cpu">CPU</option><option value="mps">Apple MPS</option><option value="cuda">CUDA</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+            <label class="field">目标步数<input type="number" name="steps" min="1" max="1000000000" step="1" value="65536" required></label>
+            <label class="field">随机种子<input type="number" name="seed" min="0" max="4294967295" step="1" value="0" required></label>
+            <label class="field">并行环境<input type="number" name="envs" min="1" max="1024" step="1" value="8" required></label>
+            <label class="field">仿真线程<input type="number" name="workers" min="1" max="8" step="1" value="4" required></label>
+          </div>
+          <div class="form-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="compute-help">设备用于 PPO 更新，MuJoCo 仿真在 CPU 上运行。</span></div>
+          <button class="button button-primary" id="start" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>开始训练</button>
+        </form>
+      </section>
+
+      <section class="panel monitor" aria-labelledby="monitor-title">
+        <div class="panel-header monitor-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></span><h2 id="monitor-title">运行监控</h2><span class="run-chip" id="monitor-chip" aria-live="polite">未选择运行</span></div>
+          <div class="monitor-actions">
+            <button class="button button-secondary button-small" id="resume" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>从检查点续训</button>
+            <button class="button button-danger button-small" id="cancel" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span id="cancel-label">取消作业</span></button>
+          </div>
+        </div>
+        <div class="monitor-body">
+          <div class="monitor-summary">
+            <div class="metrics">
+              <div class="stat"><span>训练步数</span><strong id="stat-steps">—</strong><small id="stat-target">等待运行</small></div>
+              <div class="stat"><span>平均回报</span><strong id="stat-reward">—</strong><small id="stat-window">按已完成回合</small></div>
+              <div class="stat"><span>摔倒率</span><strong id="stat-fall">—</strong><small id="stat-episodes">按已完成回合</small></div>
+              <div class="stat"><span>训练速度</span><strong id="stat-speed">—</strong><small>步 / 秒</small></div>
+            </div>
+            <div class="progress-block" id="progress-block" hidden><progress class="progress-bar" id="progress-bar" max="100" aria-label="训练步数进度"></progress><span id="progress-text"></span></div>
+          </div>
+          <div class="tabbar" role="tablist" aria-label="运行数据">
+            <button type="button" id="chart-tab" role="tab" aria-controls="chart-panel" aria-selected="true" tabindex="0"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>指标曲线</button>
+            <button type="button" id="log-tab" role="tab" aria-controls="log-panel" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>作业日志</button>
+          </div>
+          <div id="chart-panel" role="tabpanel" aria-labelledby="chart-tab" class="view-body">
+            <div class="chart-heading">
+              <div><h3 id="chart-title">平均训练回报</h3><p id="chart-subtitle">最近回合的平均累计奖励</p></div>
+              <div class="metric-segment" role="group" aria-label="选择图表指标">
+                <button type="button" data-metric="mean_reward" aria-pressed="true">回报</button><button type="button" data-metric="success_rate" aria-pressed="false">成功率</button><button type="button" data-metric="fall_rate" aria-pressed="false">摔倒率</button><button type="button" data-metric="steps_per_second" aria-pressed="false">速度</button>
+              </div>
+            </div>
+            <div class="chart" id="chart" aria-labelledby="chart-title"><svg id="plot" class="plot" aria-label="训练指标随步数变化的曲线" role="img" hidden></svg><div class="chart-empty" id="chart-empty"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><strong id="chart-empty-title">暂无训练数据</strong><span id="chart-empty-copy">启动训练后，这里会显示实际采样的指标。</span></div></div>
+            <div class="chart-footer"><span><span class="sample-mark" aria-hidden="true"></span>Lab 实测</span><span>训练步数 →</span></div>
+          </div>
+          <div id="log-panel" role="tabpanel" aria-labelledby="log-tab" class="view-body log-view" hidden>
+            <div class="log-heading"><div><h3>进程输出</h3><p>显示所选作业最近的日志</p></div><label class="select-wrap log-select"><span class="visually-hidden">选择作业</span><select id="job-select" disabled></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label></div>
+            <pre class="log-text" id="log-text" tabindex="0">选择一条运行查看日志。</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><h2 id="history-title">运行历史</h2><span class="neutral-count" id="history-count">0</span></div><button class="button button-ghost button-small" type="button" id="reveal" disabled><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>打开运行目录</button>
+        </div>
+        <div id="history-empty" class="history-empty"><span class="empty-tile"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg></span><div><h3>暂无运行记录</h3><p>训练启动后，作业会记录在当前项目中。</p></div></div>
+        <div id="history-table" class="history-scroll" hidden><table aria-label="项目训练运行"><thead><tr><th scope="col">运行 / 开始时间</th><th scope="col">任务</th><th scope="col">设备</th><th scope="col">训练状态</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+
+      <section class="panel pipeline" aria-labelledby="pipeline-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span><h2 id="pipeline-title">评估与交付</h2></div><span class="section-index">02</span>
+        </div>
+        <div class="pipeline-body">
+          <p class="pipeline-intro" id="pipeline-intro">从运行历史选择一条训练，完成后可评估其检查点。</p>
+          <div class="action-grid">
+            <article class="action-card"><span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></span><div class="action-copy"><h3>Lab 评估</h3><p id="lab-summary">在独立回合中测量策略表现。</p></div><button class="button button-secondary" type="button" data-action="lab" disabled>运行评估<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></article>
+            <article class="action-card"><span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><div class="action-copy"><h3>Arena 评估</h3><p id="arena-summary">在仿真球场验证 T2 行走。</p></div><button class="button button-secondary" type="button" data-action="arena" disabled>运行评估<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></article>
+            <article class="action-card"><span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span><div class="action-copy"><h3>导出并装队</h3><p id="export-summary">导入 Team Project 的技能库并绑定蓝方 1 号。</p><button class="artifact-link" id="reveal-team" type="button" hidden>查看球队配置<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></button></div><button class="button button-secondary" type="button" data-action="export" disabled>导出技能<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></article>
+            <article class="action-card"><span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><div class="action-copy"><h3>球队试跑</h3><p id="match-summary">在 Arena 1v1 中验证蓝方 1 号的 Walk 技能。</p></div><button class="button button-secondary" type="button" data-action="match" disabled>开始试跑<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></article>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="training-grid" id="skills-page" hidden>
+      <section class="panel" aria-labelledby="skills-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span><h2 id="skills-title">项目技能库</h2></div>
+          <button class="button button-secondary" type="button" id="skill-import" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>导入技能包</button>
+        </div>
+        <div class="setup-body">
+          <p class="field-help" id="skill-catalog-status" role="status">等待 Studio 连接。</p>
+          <label class="field">已导入技能<span class="select-wrap"><select id="skill-select" disabled></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+          <div class="skill-actions">
+            <button class="button button-secondary" type="button" id="skill-graph" disabled>打开示例蓝图</button>
+            <button class="button button-secondary" type="button" id="skill-bind" disabled>绑定蓝方 1 号</button>
+          </div>
+          <p class="form-note">支持 T2 Walk。技能包导入后可在项目蓝图中使用，绑定会生成 Arena 球队配置。</p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="skill-match-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><h2 id="skill-match-title">Arena 球队试跑</h2></div>
+        </div>
+        <form class="setup-body" id="skill-match-form">
+          <p class="field-help" id="skill-team-status">选择当前项目中已有的球队配置。</p>
+          <label class="field skill-seconds">模拟时长（秒）<input id="skill-seconds" type="number" min="1" max="600" step="1" value="5" required></label>
+          <div class="skill-actions">
+            <button class="button button-primary" type="submit" id="skill-match" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>试跑最近装队</button>
+            <button class="button button-secondary" type="submit" id="skill-match-choose" disabled>选择配置并试跑</button>
+          </div>
+          <p class="form-note">在 Arena 1v1 中验证蓝方 1 号的行走策略，保留报告和回放。</p>
+        </form>
+      </section>
+      <section class="panel history skill-jobs" aria-labelledby="skill-jobs-title">
+        <div class="panel-header">
+          <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><h2 id="skill-jobs-title">技能作业</h2><span class="run-chip" id="skill-job-status" aria-live="polite" hidden></span></div>
+          <button class="button button-danger button-small" type="button" id="skill-cancel" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>取消作业</button>
+        </div>
+        <div class="setup-body">
+          <label class="field">作业记录<span class="select-wrap"><select id="skill-job-select" disabled></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+          <p class="field-help" id="skill-job-result" role="status">导入、绑定和试跑的状态会显示在这里。</p>
+          <div><button class="button button-secondary button-small" type="button" id="skill-report" hidden>打开试跑报告</button></div>
+          <pre class="log-text" id="skill-job-log" tabindex="0" hidden></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+    <form class="dialog-form" id="task-dialog-form">
+      <div class="dialog-heading"><div><h2 id="task-dialog-title"></h2><p id="task-dialog-help"></p></div><button type="button" class="icon-button" id="task-dialog-close" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label class="field" id="task-dialog-field"><span id="task-dialog-label"></span><span class="select-wrap"><select id="task-dialog-value" required></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+      <div class="task-dialog-description" id="task-dialog-description" hidden></div>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" id="task-dialog-cancel">返回</button><button type="submit" class="button button-primary" id="task-dialog-submit"></button></div>
+    </form>
+  </dialog>
+  <dialog class="dialog" id="operation-dialog" aria-labelledby="dialog-title">
+    <form id="operation-form" class="dialog-form">
+      <div class="dialog-heading"><div><h2 id="dialog-title"></h2><p id="dialog-help"></p></div><button type="button" class="icon-button" id="dialog-close" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label class="field" id="dialog-field"><span id="dialog-label"></span><input id="dialog-value" required></label>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" id="dialog-cancel">返回</button><button type="submit" class="button button-primary" id="dialog-submit"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

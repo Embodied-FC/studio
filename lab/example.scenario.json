@@ -1,0 +1,17 @@
+{
+  "kind": "brain.scenario.v1",
+  "reason": "合成示例：切到射门后球距回升，未触球。检查点仅用于演示。",
+  "baseline": { "approach": 1, "retreat": -0.2, "near": 0.5, "handoff": 0.5, "contact": 1, "goal": 5 },
+  "proposed": { "approach": 1, "retreat": -1, "near": 0, "handoff": 0, "contact": 2, "goal": 5 },
+  "frames": [
+    { "tick": 30, "ms": 3000, "team": 1, "player": 2, "phase": "PLAY", "source": "camera", "bx": 0.9, "by": 0, "recorded": "chase", "contact": false, "goal": false },
+    { "tick": 31, "ms": 3100, "team": 1, "player": 2, "phase": "PLAY", "source": "camera", "bx": 0.45, "by": 0, "recorded": "chase", "contact": false, "goal": false },
+    { "tick": 32, "ms": 3200, "team": 1, "player": 2, "phase": "PLAY", "source": "camera", "bx": 0.3, "by": 0, "recorded": "shoot", "contact": false, "goal": false, "pilot": { "generation": 1, "skill": "shoot", "seq": 12 } },
+    { "tick": 33, "ms": 3300, "team": 1, "player": 2, "phase": "PLAY", "source": "camera", "bx": 0.6, "by": 0, "recorded": "shoot", "contact": false, "goal": false },
+    { "tick": 34, "ms": 3400, "team": 1, "player": 2, "phase": "PLAY", "source": "camera", "bx": 0.9, "by": 0, "recorded": "shoot", "contact": false, "goal": false, "pilot": { "generation": 1, "skill": null, "seq": null, "receipt": { "skill": "shoot", "seq": 12, "phase": "failed" } } }
+  ],
+  "checkpoints": [
+    { "step": 100, "episodes": 20, "meanReturn": 0.73, "contactRate": 0.35, "goalRate": 0.05 },
+    { "step": 200, "episodes": 20, "meanReturn": 1.28, "contactRate": 0.3, "goalRate": 0.05 }
+  ]
+}

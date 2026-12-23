@@ -1,0 +1,5 @@
+version: 1
+image:
+  base: ubuntu:24.04
+  platform: linux/arm64
+  entrypoint: ./start.sh

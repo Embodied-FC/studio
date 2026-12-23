@@ -1,0 +1,238 @@
+{
+  "name": "brain-studio",
+  "displayName": "EFC Studio",
+  "icon": "media/icon.png",
+  "description": "Develop, build and deploy robotics applications. Edit Python and BehaviorTree.CPP blueprints, inspect traces and run team projects.",
+  "publisher": "zgdllt",
+  "version": "0.9.4",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/embodied-fc/studio.git",
+    "directory": "vscode"
+  },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Visualization", "Debuggers"],
+  "main": "./out/extension.cjs",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "activationEvents": ["workspaceContains:.efc-studio.json", "workspaceContains:efc.yaml", "workspaceContains:**/efc.yaml"],
+  "files": [
+    "out/**", "examples/python-source/*",
+    "examples/cpp-source/decision.py", "examples/cpp-source/football.cpp", "examples/cpp-source/README.md",
+    "media/efc-studio.svg", "media/icon.png", "media/training-center/**", "templates/**",
+    "README.md", "LICENSE.txt"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "efcStudio", "title": "EFC Studio", "icon": "media/efc-studio.svg" }]
+    },
+    "views": {
+      "efcStudio": [
+        { "id": "brainStudio.home", "name": "开始", "icon": "media/efc-studio.svg" },
+        { "id": "brainStudio.teamProject", "name": "Team Project", "icon": "media/efc-studio.svg" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "brainStudio.teamProject",
+        "contents": "打开根目录含 efc.yaml 的球队项目后，这里会显示项目组件和已配置的工作流。"
+      },
+      {
+        "view": "brainStudio.home",
+        "contents": "用模板创建项目，或者打开现有的 Python / BehaviorTree.CPP 蓝图。\n[新建项目](command:brainStudio.createProject)\n[打开蓝图](command:brainStudio.pickBlueprint)\n在训练中心编辑任务、训练、评估和装配球队技能。\n[打开训练中心](command:brainStudio.trainingCenter)"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "brainStudio.source",
+        "displayName": "EFC Studio · 源码蓝图",
+        "selector": [{ "filenamePattern": "*.py" }, { "filenamePattern": "*.xml" }],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      { "command": "brainStudio.source", "title": "EFC Studio: 打开源码蓝图", "icon": "$(type-hierarchy)" },
+      { "command": "brainStudio.attachTrace", "title": "EFC Studio: 在源码蓝图中回放", "icon": "$(debug-alt)" },
+      { "command": "brainStudio.open", "title": "EFC Studio: 打开蓝图", "icon": "$(type-hierarchy)" },
+      { "command": "brainStudio.pickBlueprint", "title": "EFC Studio: 选择并打开蓝图" },
+      { "command": "brainStudio.createProject", "title": "EFC Studio: 新建项目" },
+      { "command": "brainStudio.teamRefresh", "title": "EFC Studio: 刷新球队项目", "icon": "$(refresh)" },
+      { "command": "brainStudio.team.build", "title": "EFC Studio: Build · 编译机器人应用" },
+      { "command": "brainStudio.team.package", "title": "EFC Studio: Package · 构建 OCI 镜像" },
+      { "command": "brainStudio.team.run", "title": "EFC Studio: Run · 运行本地虚拟机器人" },
+      { "command": "brainStudio.team.play", "title": "EFC Studio: Play · 加入 Arena" },
+      { "command": "brainStudio.team.deploy", "title": "EFC Studio: Deploy · 部署到机器人" },
+      { "command": "brainStudio.team.publish", "title": "EFC Studio: Publish · 发布产物" },
+      { "command": "brainStudio.playtest.debug", "title": "EFC Studio: Debug · 调试本地比赛", "icon": "$(debug-alt)", "enablement": "brainStudio.playtestAvailable && !brainStudio.playtestActive" },
+      { "command": "brainStudio.playtest.play", "title": "EFC Studio: Play · 开始本地比赛", "icon": "$(play)", "enablement": "brainStudio.playtestAvailable && !brainStudio.playtestActive" },
+      { "command": "brainStudio.playtest.stop", "title": "EFC Studio: Stop · 停止本地比赛", "icon": "$(debug-stop)", "enablement": "brainStudio.playtestActive" },
+      { "command": "brainStudio.playtest.restart", "title": "EFC Studio: Restart · 重启本地比赛", "icon": "$(debug-restart)", "enablement": "brainStudio.playtestActive" },
+      { "command": "brainStudio.playtest.reload", "title": "EFC Studio: Reload Changes · 加载修改", "icon": "$(refresh)", "enablement": "brainStudio.playtestDebugging" },
+      { "command": "brainStudio.playtest.showMatch", "title": "EFC Studio: Show Match · 查看本地比赛", "enablement": "brainStudio.playtestReady" },
+      { "command": "brainStudio.playtest.showEmbedded", "title": "EFC Studio: 在编辑器内查看本地比赛", "enablement": "brainStudio.playtestReady" },
+      { "command": "brainStudio.playtest.showOutput", "title": "EFC Studio: 查看本地比赛输出" },
+      { "command": "brainStudio.playtestSetBreakpoint", "title": "EFC Studio: 设置 Playtest 断点", "enablement": "brainStudio.playtestDebugging" },
+      { "command": "brainStudio.playtestClearBreakpoint", "title": "EFC Studio: 清除 Playtest 断点", "enablement": "brainStudio.playtestDebugging" },
+      { "command": "brainStudio.playtestShowBreakpointHit", "title": "EFC Studio: 查看 Playtest 断点快照", "enablement": "brainStudio.playtestDebugging" },
+      { "command": "brainStudio.rerunPlaytestFromReplay", "title": "EFC Studio: 从回放位置重跑本地比赛", "enablement": "brainStudio.playtestAvailable" },
+      { "command": "brainStudio.trainingCenter", "title": "EFC Studio: 打开训练中心", "icon": "$(pulse)" },
+      { "command": "brainStudio.teamTrainingCenter", "title": "打开球队训练中心", "icon": "$(pulse)" },
+      { "command": "brainStudio.importLabSkill", "title": "EFC Studio: 导入 Lab 技能包" },
+      { "command": "brainStudio.bindLabSkill", "title": "EFC Studio: 为球队选择 Lab 技能" },
+      { "command": "brainStudio.runLabTeam", "title": "EFC Studio: 在 Arena 运行球队" },
+      { "command": "brainStudio.createExample", "title": "EFC Studio: 创建示例工程" },
+      { "command": "brainStudio.runtimeGuide", "title": "EFC Studio: 打开本地指南" },
+      { "command": "brainStudio.stop", "title": "EFC Studio: 停止所有仿真调试会话" },
+      { "command": "brainStudio.training.experiment", "title": "EFC Studio: 运行实验训练器", "icon": "$(beaker)" },
+      { "command": "brainStudio.jobs", "title": "EFC Studio: 查看实验作业" },
+      { "command": "brainStudio.analyze", "title": "EFC Studio: 重算场景奖励" }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "efc-experiment",
+        "required": ["trainer", "operation", "target"],
+        "properties": {
+          "trainer": { "type": "string", "enum": ["decision", "team", "end-to-end"] },
+          "operation": { "type": "string", "enum": ["train", "evaluate"] },
+          "target": { "type": "string" }
+        }
+      }
+    ],
+    "keybindings": [
+      { "command": "brainStudio.playtest.debug", "key": "f5", "when": "brainStudio.playtestKeyboard && !brainStudio.playtestActive && !inDebugMode" },
+      { "command": "brainStudio.playtest.play", "key": "ctrl+f5", "when": "brainStudio.playtestKeyboard && !brainStudio.playtestActive && !inDebugMode" },
+      { "command": "brainStudio.playtest.stop", "key": "shift+f5", "when": "brainStudio.playtestActive && !inDebugMode" },
+      { "command": "brainStudio.playtest.restart", "key": "ctrl+shift+f5", "when": "brainStudio.playtestActive && !inDebugMode" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "brainStudio.playtest.debug", "when": "view == brainStudio.teamProject && brainStudio.playtestAvailable && !brainStudio.playtestActive", "group": "navigation@2" },
+        { "command": "brainStudio.playtest.play", "when": "view == brainStudio.teamProject && brainStudio.playtestAvailable && !brainStudio.playtestActive", "group": "navigation@3" },
+        { "command": "brainStudio.playtest.stop", "when": "view == brainStudio.teamProject && brainStudio.playtestActive", "group": "navigation@2" },
+        { "command": "brainStudio.playtest.restart", "when": "view == brainStudio.teamProject && brainStudio.playtestActive", "group": "navigation@3" },
+        { "command": "brainStudio.playtest.reload", "when": "view == brainStudio.teamProject && brainStudio.playtestDebugging", "group": "navigation@4" },
+        { "command": "brainStudio.teamTrainingCenter", "when": "view == brainStudio.teamProject", "group": "navigation@1" },
+        { "command": "brainStudio.teamRefresh", "when": "view == brainStudio.teamProject", "group": "navigation" }
+      ],
+      "commandPalette": [
+        { "command": "brainStudio.playtest.stop", "when": "brainStudio.playtestActive" },
+        { "command": "brainStudio.playtest.restart", "when": "brainStudio.playtestActive" },
+        { "command": "brainStudio.playtest.reload", "when": "brainStudio.playtestDebugging" },
+        { "command": "brainStudio.playtest.showMatch", "when": "brainStudio.playtestReady" },
+        { "command": "brainStudio.playtest.showEmbedded", "when": "brainStudio.playtestReady" },
+        { "command": "brainStudio.playtestSetBreakpoint", "when": "brainStudio.playtestDebugging" },
+        { "command": "brainStudio.playtestClearBreakpoint", "when": "brainStudio.playtestDebugging" },
+        { "command": "brainStudio.playtestShowBreakpointHit", "when": "brainStudio.playtestDebugging" },
+        { "command": "brainStudio.source", "when": "false" },
+        { "command": "brainStudio.pickBlueprint", "when": "false" },
+        { "command": "brainStudio.attachTrace", "when": "false" },
+        { "command": "brainStudio.teamTrainingCenter", "when": "false" },
+        { "command": "brainStudio.importLabSkill", "when": "false" },
+        { "command": "brainStudio.bindLabSkill", "when": "false" },
+        { "command": "brainStudio.runLabTeam", "when": "false" }
+      ],
+      "explorer/context": [
+        { "command": "brainStudio.source", "when": "resourceExtname == .py || resourceExtname == .xml", "group": "navigation@10" },
+        { "command": "brainStudio.attachTrace", "when": "resourceExtname == .jsonl || resourceExtname == .ndjson || resourceExtname == .json", "group": "brainStudio" },
+        { "command": "brainStudio.analyze", "when": "resourceFilename =~ /\\.scenario\\.json$/", "group": "brainStudio" }
+      ],
+      "editor/title": [
+        { "command": "brainStudio.source", "when": "(resourceExtname == .py || resourceExtname == .xml) && activeEditor != brainStudio.source", "group": "navigation" }
+      ]
+    },
+    "configuration": {
+      "title": "EFC Studio",
+      "properties": {
+        "brainStudio.playtestArenaRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "EFC Arena 源码目录的绝对路径。留空时自动查找工作区旁边的 Arena。"
+        },
+        "brainStudio.playtestPython": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "用于本地比赛的 Python 绝对路径。留空时优先使用 Arena 的 .venv。"
+        },
+        "brainStudio.playtestView": {
+          "type": "string", "default": "external", "enum": ["external", "embedded"],
+          "enumDescriptions": ["就绪后在默认浏览器中打开比赛。", "在 VS Code 内并排打开比赛。"],
+          "description": "本地比赛就绪后打开的视图。"
+        },
+        "brainStudio.sourcePython": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "源码分析用 Python 3.10+ 解释器路径。留空时 macOS 优先尝试 /opt/homebrew/bin/python3 和 /usr/local/bin/python3，其次使用 python3；Windows 使用 python。"
+        },
+        "brainStudio.skillPython": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Lab 虚拟环境的 Python 绝对路径，用于训练、导入技能及在 Arena 试跑球队。"
+        },
+        "brainStudio.rosPython": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "已配置 ROS 2 环境的 Python 解释器，供轨迹订阅和 T2 离线回放使用。"
+        },
+        "brainStudio.t2NativeRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "含已构建 brain_replay 的可信 T2 工作区，用于离线回放。留空使用 XML 所在工程。"
+        },
+        "brainStudio.t2BtcppPrefix": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "可选 BehaviorTree.CPP 安装前缀（含 lib）。"
+        },
+        "brainStudio.t2ReplayGroundTruth": {
+          "type": "boolean", "default": false, "scope": "machine",
+          "description": "显式允许 T2 离线输入带使用真值定位。"
+        },
+        "brainStudio.t2Role": {
+          "type": "string", "default": "auto", "enum": ["auto", "striker", "defender", "goal_keeper"],
+          "description": "T2 XML 的离线回放角色。auto 对 GoalKeeperPlay 使用 goal_keeper，其余默认 striker。"
+        },
+        "brainStudio.containerEngine": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Booster 隔离运行容器 CLI，macOS 默认 container，其他系统默认 docker。"
+        },
+        "brainStudio.roboverseSimHost": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "RoboVerse 仿真席位容器访问模拟器的主机名。留空时 macOS 使用 host.docker.internal，其他系统使用会话文件中的主机。"
+        },
+        "brainStudio.roboverseSdkRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "固定的 EFC Studio SDK 0.9.1 worktree。留空时使用 BRAIN_STUDIO_ROOT 或用户目录中的 0.9.1/sdk。"
+        },
+        "brainStudio.roboverseTraceSdkRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "RoboVerse Python 原生分支调试所需的 SDK worktree。留空时使用 BRAIN_STUDIO_TRACE_ROOT 或标准 SDK 旁的 trace-sdk。"
+        },
+        "brainStudio.jobRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "实验记录的绝对路径。默认使用扩展存储。Slurm 需要登录节点与计算节点都可访问此目录。"
+        },
+        "brainStudio.aoRoot": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "已注册 t2_ao 的可信 booster_lab 源码目录（yuan/AO）。"
+        },
+        "brainStudio.aoPython": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "已安装 Isaac Lab 和训练依赖的 Python 绝对路径。"
+        },
+        "brainStudio.aoGait": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "T2 冻结步态 t2_walk_policy.pt 的绝对路径。"
+        },
+        "brainStudio.slurmPartition": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Slurm 分区名称。留空时使用集群默认分区。"
+        },
+        "brainStudio.python": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "未配置 rosPython 时使用的 ROS 2 Python 解释器绝对路径。"
+        },
+        "brainStudio.seat": {
+          "type": "string", "default": "blue_2", "pattern": "^(blue|red)_[1-9][0-9]*$",
+          "description": "RoboVerse 首选调试席位。"
+        }
+      }
+    }
+  }
+}

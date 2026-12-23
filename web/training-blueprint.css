@@ -1,0 +1,32 @@
+.training-blueprint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 27%);
+  min-width: 0;
+  color: #e8ebf0;
+  background: var(--panel);
+}
+.training-blueprint .training-dependencies {
+  display: flex;
+  min-width: 0;
+  height: clamp(405px, 57vh, 530px);
+}
+.training-blueprint .react-flow__node-task { width: 186px; }
+.training-blueprint .react-flow__node-task .block-title { height: 34px; }
+.training-blueprint .react-flow__node-task .sockets { padding-block: 3px; }
+.training-blueprint .react-flow__node-task .param-row { padding-block: 4px; }
+.training-blueprint .react-flow__node-task .block:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.training-blueprint .react-flow__node-task .react-flow__handle { pointer-events: none; }
+.training-blueprint .param-row code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.training-blueprint .task-inspector { min-width: 0; min-height: 0; border-left: 1px solid var(--line); }
+.training-blueprint .task-inspector p { color: var(--sub); font-size: 12px; overflow-wrap: anywhere; }
+.training-blueprint .task-inspector .inspect-name { margin: 0; }
+.training-blueprint .task-inspector fieldset:disabled { opacity: .62; }
+.training-blueprint .training-node-actions { display: flex; gap: 5px; padding: 10px 14px; align-items: center; flex-wrap: wrap; }
+.training-blueprint .training-node-actions #node-apply { margin-left: auto; }
+.training-blueprint .training-node-actions #node-discard { padding: 0 5px; }
+
+@media (max-width: 735px) {
+  .training-blueprint { grid-template-columns: minmax(0, 1fr); }
+  .training-blueprint .training-dependencies { height: clamp(320px, 48vh, 410px); }
+  .training-blueprint .task-inspector { border-left: 0; border-top: 1px solid var(--line); }
+}

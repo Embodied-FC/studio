@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "efc-starter-team"
+version = "0.1.0"
+description = "Reference five-player policy for the EFC Arena workbench"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["robocup-mujoco>=0.1.0", "brain-studio>=0.9.1"]
+
+[tool.setuptools.packages.find]
+include = ["efc_starter_team*"]

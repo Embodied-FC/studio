@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brain-studio"
+version = "0.9.1"
+description = "EFC Studio Python graphs, source projections and C++17 node SDK"
+requires-python = ">=3.10"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+
+[tool.setuptools.packages.find]
+include = ["brain", "adapters", "adapters.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+brain = ["include/brain/*.hpp"]

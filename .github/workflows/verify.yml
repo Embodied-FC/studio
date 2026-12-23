@@ -1,0 +1,28 @@
+name: EFC Studio
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run package:ide
+      - run: npm test
+        # Fixture repositories must not inherit runner-installed Git LFS filters.
+        env:
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_CONFIG_GLOBAL: /dev/null
+      - run: node test/container_smoke.mjs linux/amd64
+      - run: npm run test:source
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui

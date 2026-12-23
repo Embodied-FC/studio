@@ -1,0 +1,26 @@
+"""Host launcher: pass only the guest harness, adapters and official src to a Linux container."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+
+
+root = Path(__file__).resolve().parents[1]
+src = Path(os.environ["BOOSTER_3V3_ROOT"]).resolve(strict=True) / "src"
+runtime = os.environ.get("BRAIN_CONTAINER", "container")
+image = os.environ.get("BRAIN_PYTHON_IMAGE", "docker.io/library/python:3.12-slim")
+cmd = [runtime, "run", "--rm", "-i", "--network", "none", "--read-only",
+       "--workdir", "/work", "--env", "BRAIN_ISOLATED_REPLAY=1",
+       "--mount", f"type=bind,source={src},target=/work/src,readonly",
+       "--mount", f"type=bind,source={root / 'adapters'},target=/work/adapters,readonly",
+       image, "python3", "-B", "-"]
+run = subprocess.run(cmd, input=(root / "test/booster_replay.py").read_bytes(),
+                     check=True, stdout=subprocess.PIPE, timeout=90)
+records = [json.loads(line) for line in run.stdout.splitlines()]
+if not records or any(record.get("graph") != "Player.attack" for record in records):
+    raise ValueError("Invalid replay output")
+output = root / "test-results/booster-source.jsonl"
+output.parent.mkdir(exist_ok=True)
+output.write_bytes(run.stdout)
+print(output)

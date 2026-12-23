@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "efc-lab"
+version = "0.1.0"
+description = "Batched football training on EFC Arena assets"
+requires-python = ">=3.11"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+dependencies = ["mujoco-core>=4.2,<5", "numpy>=2", "pyyaml>=6", "msgpack>=1", "websockets>=13", "stable-baselines3>=2.9,<3", "torch>=2.6,<2.16"]
+
+[tool.setuptools]
+packages = ["efc_lab"]
+
+[tool.setuptools.package-data]
+efc_lab = ["native/*.cpp"]
+
+[dependency-groups]
+dev = ["pytest>=8"]

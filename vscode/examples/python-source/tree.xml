@@ -1,0 +1,18 @@
+<root BTCPP_format="4" main_tree_to_execute="Striker">
+  <BehaviorTree ID="Striker">
+    <ReactiveSequence>
+      <TrackBall target="{ball}" />
+      <Decide ball="{ball}" decision_out="{decision}" />
+      <SubTree ID="Approach" _while="decision == 'chase'" _autoremap="true" />
+      <Shoot _while="decision == 'shoot' &amp;&amp; aligned" speed="4.5" />
+    </ReactiveSequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="Approach">
+    <Fallback name="Chase selection">
+      <ChasePolicy target="{ball}" />
+      <!-- Keep the geometric controller as the fallback. -->
+      <Chase target="{ball}" vx_limit="1.2" distance="0.3" />
+    </Fallback>
+  </BehaviorTree>
+</root>
